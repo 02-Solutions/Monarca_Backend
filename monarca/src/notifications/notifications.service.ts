@@ -10,6 +10,7 @@
 
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import * as fs from 'fs';
 import * as Handlebars from 'handlebars';
 import { join } from 'path';
@@ -17,40 +18,64 @@ import { join } from 'path';
 @Injectable()
 export class NotificationsService {
   private transporter: nodemailer.Transporter;
+  private resend: Resend;
+  private useResend: boolean;
 
   constructor() {
-    this.transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,
-      port: process.env.EMAIL_PORT,
-      auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASSWORD
-      }
-    });
+    // Initialize Resend if API key is provided
+    this.useResend = !!process.env.RESEND_API_KEY;
+    if (this.useResend) {
+      this.resend = new Resend(process.env.RESEND_API_KEY);
+    } else {
+      // Fall back to Nodemailer
+      this.transporter = nodemailer.createTransport({
+        host: process.env.EMAIL_HOST,
+        port: process.env.EMAIL_PORT,
+        auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASSWORD
+        }
+      });
+    }
   }
 
   /**
-   * sendMail - Sends a raw email using the configured Nodemailer transporter.
+   * sendMail - Sends a raw email using either Resend or Nodemailer (falls back based on configuration).
    * Input: to (string) - recipient email address;
    *        subject (string) - email subject line;
    *        text (string) - plain-text body;
    *        html (string, optional) - HTML body to override plain text in capable clients.
-   * Output: Promise<SentMessageInfo> - Nodemailer send result with message ID and response.
+   * Output: Promise<void> - Sends email and logs result.
    */
   async sendMail(to: string, subject: string, text: string, html?: string) {
-    const fromAddress = `"Sistema Monarca" <${process.env.EMAIL_USER}>`;
-    const mailOptions: nodemailer.SendMailOptions = {
-      from: fromAddress,
-      to,
-      subject,
-      text,
-      html,
-    };
+    const fromAddress = `"Sistema Monarca" <${process.env.EMAIL_USER || process.env.RESEND_FROM_EMAIL || 'noreply@monarca.com'}>`;
+    
     try {
-      await this.transporter.sendMail(mailOptions);
-      console.log('Correo enviado correctamente');
+      if (this.useResend) {
+        // Use Resend API
+        await this.resend.emails.send({
+          from: fromAddress,
+          to,
+          subject,
+          text,
+          html: html || text,
+        });
+        console.log('Correo enviado correctamente vía Resend');
+      } else {
+        // Use Nodemailer
+        const mailOptions: nodemailer.SendMailOptions = {
+          from: fromAddress,
+          to,
+          subject,
+          text,
+          html,
+        };
+        await this.transporter.sendMail(mailOptions);
+        console.log('Correo enviado correctamente vía Nodemailer');
+      }
     } catch (error) {
       console.error('Error enviando correo:', error.message);
+      throw new InternalServerErrorException(`Failed to send email: ${error.message}`);
     }
   }
 
@@ -85,16 +110,15 @@ export class NotificationsService {
    *        subject (string) - email subject line;
    *        message (string) - plain-text version of the notification body;
    *        html (string, optional) - inner HTML partial to embed in the full HTML wrapper.
-   * Output: Promise<SentMessageInfo> - Nodemailer send result.
+   * Output: Promise<void> - Sends email notification.
    */
   async notify(
-  to: string,
-  subject: string,
-  message: string,
-  html?: string
-) {
-  
-  // Si deseas escapar texto plano a HTML seguro, implementa un escape sencillo:
+    to: string,
+    subject: string,
+    message: string,
+    html?: string
+  ) {
+    // Simple HTML escape function to prevent XSS
     const escapeHtml = (str: string) =>
       str
         .replace(/&/g, '&amp;')
@@ -103,26 +127,37 @@ export class NotificationsService {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
-    // Supongamos que el caller pasa texto plano: "Hola, este es mi mensaje"
-    // Para permitir HTML opcional, podrías distinguir: si detectas etiquetas HTML, no escapar.
-    // Aquí un enfoque simple: siempre tratamos message como texto plano:
     const safeText = escapeHtml(message);
 
-    // Generar HTML sencillo, con estilo inline mínimo si quieres:
+    // Generate complete HTML email with basic styling
     const htmlComplete = `
       <!DOCTYPE html>
       <html>
       <head>
         <meta charset="UTF-8">
         <title>${escapeHtml(subject)}</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+          }
+          .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+          }
+        </style>
       </head>
       <body>
-        ${html}
+        <div class="container">
+          ${html || `<p>${safeText}</p>`}
+        </div>
       </body>
       </html>
     `;
 
     return this.sendMail(to, subject, message, htmlComplete);
-}
+  }
 
 }
