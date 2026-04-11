@@ -4,6 +4,8 @@
  * Authors: Original Monarca team
  * Last Modification made:
  * 26/03/2026 [Diego de la Vega] Fixed travel agency validation call casing in approve flow.
+ * 09/04/2026 [Juan Pablo Narchi] Updated all notify() calls to new signature with eventType,
+ *            templateData, userId, requestId, and travelAgencyId parameters.
  */
 
 import {
@@ -69,12 +71,11 @@ export class RequestsStatusService {
     await this.notificationsService.notify(
       request.user.email,
       'Solicitud de viaje aprobada',
-      `Tu solicitud de viaje con el título "${request.title}" ha sido aprobada y está pendiente de reservaciones.`,
-      `<p>Hola ${request.user.name},</p>
-<p>Tu solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido aprobada y está pendiente de reservaciones.</p>
-<p>Por favor, espera a que se realicen las reservaciones necesarias.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'request_approved',
+      { userName: request.user.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.user.id,
+      id_request,
+      id_travel_agency,
     );
 
     // notify to the travel agents
@@ -84,12 +85,11 @@ export class RequestsStatusService {
       await this.notificationsService.notify(
         agent.email,
         'Nueva solicitud de viaje aprobada',
-        `La solicitud de viaje con el título "${request.title}" ha sido aprobada y está pendiente de reservaciones.`,
-        `<p>Hola ${agent.name},</p>
-<p>La solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido aprobada y está pendiente de reservaciones.</p>
-<p>Por favor, revisa los detalles de la solicitud y procede con las reservaciones necesarias.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+        'reservation_created',
+        { userName: agent.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+        agent.id,
+        id_request,
+        id_travel_agency,
       );
     }
 
@@ -119,12 +119,10 @@ export class RequestsStatusService {
     await this.notificationsService.notify(
       request.user.email,
       'Solicitud de viaje denegada',
-      `Tu solicitud de viaje con el título "${request.title}" ha sido denegada.`,
-      `<p>Hola ${request.user.name},</p>
-<p>Tu solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido denegada.</p>
-<p>Por favor, revisa los detalles de tu solicitud y considera realizar los cambios necesarios.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'request_denied',
+      { userName: request.user.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.user.id,
+      id_request,
     );
 
     return await this.requestsService.updateStatus(id_request, 'Denied');
@@ -153,12 +151,10 @@ export class RequestsStatusService {
       await this.notificationsService.notify(
         request.user.email,
         'Solicitud de viaje cancelada',
-        `Tu solicitud de viaje con el título "${request.title}" ha sido cancelada.`,
-        `<p>Hola ${request.user.name},</p>
-<p>Tu solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido cancelada.</p>
-<p>Si tienes alguna pregunta o necesitas más información, no dudes en contactarnos.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+        'request_updated',
+        { userName: request.user.name, requestTitle: request.title, comment: 'Solicitud cancelada.', date: new Date().toLocaleDateString() },
+        request.user.id,
+        id_request,
       );
 
     return await this.requestsService.updateStatus(id_request, 'Cancelled');
@@ -191,13 +187,11 @@ export class RequestsStatusService {
     // Notify SOI
     await this.notificationsService.notify(
       request.SOI.email,
-      'Solicitud de viaje pendiente de aprobación contable',
-      `La solicitud de viaje con el título "${request.title}" ha finalizado las reservaciones y está pendiente de tu aprobación contable.`,
-      `<p>Hola ${request.SOI.name},</p>
-<p>La solicitud de viaje con el título "<strong>${request.title}</strong>" ha finalizado las reservaciones y está pendiente de tu aprobación contable.</p>
-<p>Por favor, revisa los detalles de la solicitud y espera la aprobación contable.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'Solicitud pendiente de aprobación contable',
+      'voucher_submitted',
+      { userName: request.SOI.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.SOI.id,
+      id_request,
     );
 
 
@@ -229,13 +223,10 @@ export class RequestsStatusService {
     await this.notificationsService.notify(
       request.user.email,
       'Solicitud de viaje aprobada contablemente',
-      `Tu solicitud de viaje con el título "${request.title}" ha sido aprobada contablemente.`,
-      `<p>Hola ${request.user.name},</p>
-<p>Tu solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido aprobada contablemente.</p>
-<p>Ya puedes descargar tus reservaciones y llevar a cabo tu viaje.</p>
-<p>Una vez concluyas el viaje, puedes iniciar la comprobación de gastos.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'voucher_approved',
+      { userName: request.user.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.user.id,
+      id_request,
     );
 
     return await this.requestsService.updateStatus(id_request, 'In Progress');
@@ -261,13 +252,11 @@ export class RequestsStatusService {
     // Notify admin
     await this.notificationsService.notify(
       request.admin.email,
-      'Solicitud de viaje pendiente de aprobación de comprobantes',
-      `La solicitud de viaje con el título "${request.title}" ha finalizado la carga de comprobantes y está pendiente de tu aprobación.`,
-      `<p>Hola ${request.admin.name},</p>
-<p>La solicitud de viaje con el título "<strong>${request.title}</strong>" ha finalizado la carga de comprobantes y está pendiente de tu aprobación.</p>
-<p>Por favor, revisa los comprobantes cargados y procede con la aprobación.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'Comprobantes pendientes de aprobación',
+      'voucher_submitted',
+      { userName: request.admin.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.admin.id,
+      id_request,
     );
 
     return await this.requestsService.updateStatus(
@@ -297,25 +286,21 @@ export class RequestsStatusService {
     // Notify user
     await this.notificationsService.notify(
       request.user.email,
-      'Comprobación de gastos del viaje completada',
-      `Tu comprobación de gastos del viaje con el título "${request.title}" ha sido completada y está pendiente de aprobación de reembolso.`,
-      `<p>Hola ${request.user.name},</p>
-<p>Tu solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido aprobada y está pendiente de aprobación de reembolso.</p>
-<p>Por favor, espera a que se realice la aprobación de reembolso.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'Comprobación de gastos completada',
+      'voucher_approved',
+      { userName: request.user.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.user.id,
+      id_request,
     );
 
     // Notify SOI
     await this.notificationsService.notify(
       request.SOI.email,
-      'Solicitud de viaje pendiente de aprobación de reembolso',
-      `La solicitud de viaje con el título "${request.title}" ha finalizado la comprobación de gastos y está pendiente de tu aprobación de reembolso.`,
-      `<p>Hola ${request.SOI.name},</p>
-<p>La solicitud de viaje con el título "<strong>${request.title}</strong>" ha finalizado la comprobación de gastos y está pendiente de tu aprobación de reembolso.</p>
-<p>Por favor, revisa los detalles de la solicitud y procede con la aprobación de reembolso.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'Solicitud pendiente de aprobación de reembolso',
+      'voucher_submitted',
+      { userName: request.SOI.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.SOI.id,
+      id_request,
     );
 
     return await this.requestsService.updateStatus(id_request, 'Pending Refund Approval');
@@ -343,13 +328,10 @@ export class RequestsStatusService {
     await this.notificationsService.notify(
       request.user.email,
       'Solicitud de viaje completada',
-      `Tu solicitud de viaje con el título "${request.title}" ha sido completada y registrada.`,
-      `<p>Hola ${request.user.name},</p>
-<p>Tu solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido completada y registrada.</p>
-<p>En breve se realizará su reembolso si aplica.</p>
-<p>Gracias por utilizar Monarca para gestionar tus viajes.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,
+      'request_approved',
+      { userName: request.user.name, requestTitle: request.title, date: new Date().toLocaleDateString() },
+      request.user.id,
+      id_request,
     );
 
     return await this.requestsService.updateStatus(id_request, 'Completed');

@@ -6,6 +6,9 @@
  * Authors: Original Monarca team
  * Last Modification made:
  * 25/02/2026 [Sergio Jiawei Xuan] Added detailed comments and documentation for clarity and maintainability.
+ * 09/04/2026 [Juan Pablo Narchi] Registered 4 new notification entities in TypeOrmModule.forRoot and
+ *            TypeOrmModule.forFeature (NotificationConfig, NotificationRecord, InAppNotification,
+ *            NotificationFrequencyControl).
  */
 
 import { Module } from '@nestjs/common';
@@ -42,6 +45,10 @@ import { join } from 'path';
 import { CostCentersModule } from './cost-centers/cost-centers.module';
 import { CostCenter } from './cost-centers/entity/cost-centers.entity';
 import { NotificationsModule } from './notifications/notifications.module';
+import { NotificationConfig } from './notifications/entities/notification-config.entity';
+import { NotificationRecord } from './notifications/entities/notification-record.entity';
+import { InAppNotification } from './notifications/entities/in-app-notification.entity';
+import { NotificationFrequencyControl } from './notifications/entities/notification-frequency-control.entity';
 
 @Module({
   imports: [
@@ -87,6 +94,10 @@ import { NotificationsModule } from './notifications/notifications.module';
         Voucher,
         UserLogs,
         Revision,
+        NotificationConfig,
+        NotificationRecord,
+        InAppNotification,
+        NotificationFrequencyControl,
       ],
       synchronize: true,
     }),
@@ -107,6 +118,10 @@ import { NotificationsModule } from './notifications/notifications.module';
       Voucher,
       UserLogs,
       Revision,
+      NotificationConfig,
+      NotificationRecord,
+      InAppNotification,
+      NotificationFrequencyControl,
     ]),
 
   ],

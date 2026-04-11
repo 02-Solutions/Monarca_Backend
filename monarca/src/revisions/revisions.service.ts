@@ -84,14 +84,10 @@ export class RevisionsService {
     await this.notificationsService.notify(
       user.email,
       'Solicitud con cambios necesarios',
-      `Tu solicitud de viaje con el título "${request.title}" ha sido marcada con cambios necesarios.`,
-      `<p>Hola ${user.name},</p>
-<p>Tu solicitud de viaje con el título "<strong>${request.title}</strong>" ha sido marcada con cambios necesario. Por favor revisa los comentarios y ajusta tu solicitud.</p>
-<p>Comentarios:</p>
-<p>${data.comment}</p>
-<p>Para más detalles, visita tu panel de solicitudes.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`,      
+      'request_updated',
+      { userName: user.name, requestTitle: request.title, comment: data.comment, date: new Date().toLocaleDateString() },
+      user.id,
+      data.id_request,
     );
 
     // const revision = this.revisionRepository.create(data);

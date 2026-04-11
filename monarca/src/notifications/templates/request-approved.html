@@ -1,29 +1,14 @@
-<!--
-  FileName: request-approved.html
-  Description: Email HTML template for notifying a user that their travel request
-               has been approved.
-  Authors: Original Moncarca team
-  Last Modification made:
-  25/02/2026 [Diego de la Vega] Added detailed comments and documentation for clarity and maintainability.
--->
 <!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>Solicitud Aprobada</title>
-</head>
-<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
-  <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-    <div style="background-color: #28a745; padding: 20px; color: white;">
-      <h2>¡Solicitud Aprobada!</h2>
-    </div>
-    <div style="padding: 20px;">
-      <p>Hola,</p>
-      <p>Tu solicitud de viaje ha sido <strong>aprobada</strong>.</p>
-      <p>Ya puedes continuar con los siguientes pasos de tu proceso de viaje.</p>
-      <hr />
-      <p style="font-size: 12px; color: #888;">Este mensaje fue generado automáticamente por el sistema Monarca.</p>
-    </div>
-  </div>
+<html>
+<head><meta charset="UTF-8"><title>Solicitud aprobada</title></head>
+<body style="font-family: Arial, sans-serif; color: #333;">
+  <p>Hola <strong>{{userName}}</strong>,</p>
+  <p>Tu solicitud de viaje ha sido aprobada.</p>
+  <ul>
+    <li><strong>Título:</strong> {{requestTitle}}</li>
+    <li><strong>Fecha:</strong> {{date}}</li>
+  </ul>
+  <p>Está pendiente de reservaciones. Por favor, espera a que se realicen.</p>
+  <p>Saludos,<br>Equipo de Monarca</p>
 </body>
 </html>
