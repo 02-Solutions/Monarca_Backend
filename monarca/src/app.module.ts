@@ -1,5 +1,17 @@
-import { Module } from '@nestjs/common';
+/**
+ * FileName: app.module.ts
+ * Description: Root module of the Monarca application. Imports and registers all
+ *              feature modules, configures TypeORM with PostgreSQL, and sets up
+ *              static file serving for uploaded files.
+ * Authors: Original Monarca team
+ * Last Modification made:
+ * 25/02/2026 [Sergio Jiawei Xuan] Added detailed comments and documentation for clarity and maintainability.
+ * 09/04/2026 [Juan Pablo Narchi] Registered 4 new notification entities in TypeOrmModule.forRoot and
+ *            TypeOrmModule.forFeature (NotificationConfig, NotificationRecord, InAppNotification,
+ *            NotificationFrequencyControl).
+ */
 
+import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -33,6 +45,10 @@ import { join } from 'path';
 import { CostCentersModule } from './cost-centers/cost-centers.module';
 import { CostCenter } from './cost-centers/entity/cost-centers.entity';
 import { NotificationsModule } from './notifications/notifications.module';
+import { NotificationConfig } from './notifications/entities/notification-config.entity';
+import { NotificationRecord } from './notifications/entities/notification-record.entity';
+import { InAppNotification } from './notifications/entities/in-app-notification.entity';
+import { NotificationFrequencyControl } from './notifications/entities/notification-frequency-control.entity';
 
 @Module({
   imports: [
@@ -58,9 +74,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.POSTGRES_HOST,
-      port: process.env.POSTGRES_PORT
-        ? parseInt(process.env.POSTGRES_PORT, 10)
-        : 5433,
+      port: process.env.POSTGRES_PORT ? parseInt(process.env.POSTGRES_PORT, 10) : 5433,
       username: process.env.POSTGRES_USER,
       password: process.env.POSTGRES_PASSWORD,
       database: process.env.POSTGRES_DATABASE,
@@ -80,8 +94,12 @@ import { NotificationsModule } from './notifications/notifications.module';
         Voucher,
         UserLogs,
         Revision,
+        NotificationConfig,
+        NotificationRecord,
+        InAppNotification,
+        NotificationFrequencyControl,
       ],
-      synchronize: false,
+      synchronize: true,
     }),
 
     TypeOrmModule.forFeature([
@@ -100,6 +118,10 @@ import { NotificationsModule } from './notifications/notifications.module';
       Voucher,
       UserLogs,
       Revision,
+      NotificationConfig,
+      NotificationRecord,
+      InAppNotification,
+      NotificationFrequencyControl,
     ]),
 
   ],

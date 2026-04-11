@@ -4,8 +4,19 @@
   "description": "",
   "author": "",
   "private": true,
+  "engines": {
+    "node": "22.14.x",
+    "npm": "10.x"
+  },
+  "volta": {
+    "node": "22.14.0",
+    "npm": "10.9.2"
+  },
   "license": "UNLICENSED",
   "scripts": {
+    "setup": "npm run setup:env && npm run check:env",
+    "setup:env": "node scripts/setup-env.cjs",
+    "check:env": "node scripts/setup-env.cjs --check",
     "db:seed": "ts-node -r tsconfig-paths/register -r source-map-support/register -r dotenv/config ./seed.ts --seed",
     "db:truncate": "ts-node -r tsconfig-paths/register -r source-map-support/register -r dotenv/config ./seed.ts --truncate",
     "db:drop": "ts-node -r tsconfig-paths/register -r source-map-support/register -r dotenv/config ./seed.ts --drop",
@@ -37,12 +48,12 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "cookie-parser": "^1.4.7",
-    "dotenv": "^16.4.7",
+    "dotenv": "^16.6.1",
     "handlebars": "^4.7.8",
     "multer": "^1.4.5-lts.2",
-    "nodemailer": "^7.0.3",
     "pg": "^8.14.1",
     "reflect-metadata": "^0.2.2",
+    "resend": "^6.10.0",
     "rxjs": "^7.8.1",
     "typeorm": "^0.3.22"
   },

@@ -135,13 +135,12 @@ export class RequestsService {
     // Mandar mail de notificación al admin asignado
     await this.notificationsService.notify(
       admin.email,
-      `Nueva solicitud asignada`,
-      `Se te ha asignado una nueva solicitud de viaje con ID: ${saved.id}. Por favor, revisa los detalles en el sistema.`,
-      `<p>Hola ${admin.name},</p>
-<p>Se te ha asignado una nueva solicitud de viaje con ID: <strong>${saved.id}</strong>.</p>
-<p>Por favor, revisa los detalles en el sistema.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`
+      'Nueva solicitud asignada',
+      'request_created',
+      { userName: admin.name, requestId: saved.id, requestTitle: saved.title },
+      admin.id,
+      saved.id,
+      saved.id_travel_agency ?? undefined,
     );
 
 
@@ -375,13 +374,12 @@ async findByAdmin(req: RequestInterface): Promise<RequestEntity[]> {
       }
       await this.notificationsService.notify(
         admin.email,
-        `Solicitud actualizada`,
-        `La solicitud de viaje con ID: ${updated.id} ha sido actualizada. Por favor, revisa los detalles en el sistema.`,
-        `<p>Hola ${admin.name},</p>
-<p>La solicitud de viaje con ID: <strong>${updated.id}</strong> ha sido actualizada.</p>
-<p>Por favor, revisa los detalles en el sistema.</p>
-<p>Saludos,</p>
-<p>Equipo de Monarca</p>`
+        'Solicitud actualizada',
+        'request_updated',
+        { userName: admin.name, requestTitle: updated.title, date: new Date().toLocaleDateString() },
+        admin.id,
+        updated.id,
+        updated.id_travel_agency ?? undefined,
       );
 
       return updated;

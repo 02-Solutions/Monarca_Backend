@@ -1,22 +1,15 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>Modificación Requerida en Solicitud</title>
-</head>
-<body style="font-family: Arial, sans-serif; background-color: #fffbe6; padding: 20px;">
-  <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
-    <div style="background-color: #f0ad4e; padding: 20px; color: white;">
-      <h2>Se requiere una modificación en tu solicitud</h2>
-    </div>
-    <div style="padding: 20px;">
-      <p>Hola,</p>
-      <p>Tu solicitud de viaje requiere una <strong>modificación</strong> antes de poder ser aprobada.</p>
-      <p>Ingresa al sistema para ver los detalles.</p>
-      <p>Por favor, accede al sistema Monarca y realiza los ajustes necesarios para continuar con el proceso.</p>
-      <hr />
-      <p style="font-size: 12px; color: #888;">Este mensaje fue generado automáticamente por el sistema Monarca.</p>
-    </div>
-  </div>
+<html>
+<head><meta charset="UTF-8"><title>Solicitud actualizada</title></head>
+<body style="font-family: Arial, sans-serif; color: #333;">
+  <p>Hola <strong>{{userName}}</strong>,</p>
+  <p>La solicitud de viaje ha sido actualizada y requiere tu atención.</p>
+  <ul>
+    <li><strong>Título:</strong> {{requestTitle}}</li>
+    <li><strong>Comentario:</strong> {{comment}}</li>
+    <li><strong>Fecha:</strong> {{date}}</li>
+  </ul>
+  <p>Por favor, revisa los detalles en el sistema.</p>
+  <p>Saludos,<br>Equipo de Monarca</p>
 </body>
 </html>
