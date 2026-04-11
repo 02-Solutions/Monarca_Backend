@@ -45,7 +45,9 @@ export class NotificationsService {
     @InjectRepository(NotificationFrequencyControl)
     private readonly freqRepo: Repository<NotificationFrequencyControl>,
   ) {
-    this.resend = new Resend(process.env.RESEND_API_KEY);
+    if (process.env.RESEND_API_KEY) {
+      this.resend = new Resend(process.env.RESEND_API_KEY);
+    }
   }
 
   // ─── Privados ────────────────────────────────────────────────────────────────
@@ -170,6 +172,14 @@ export class NotificationsService {
         max_retries: maxRetries,
       }),
     );
+
+    if (!this.resend) {
+      console.warn('RESEND_API_KEY no configurada — correo omitido en desarrollo');
+      record.status = NOTIFICATION_STATUS.FAILED;
+      record.error_message = 'RESEND_API_KEY not set';
+      await this.notifRepo.save(record);
+      return;
+    }
 
     const fromAddress = `"Sistema Monarca" <${process.env.RESEND_FROM_EMAIL}>`;
     try {

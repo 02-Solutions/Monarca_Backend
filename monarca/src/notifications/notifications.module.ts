@@ -17,9 +17,11 @@ import { NotificationConfig } from './entities/notification-config.entity';
 import { NotificationRecord } from './entities/notification-record.entity';
 import { InAppNotification } from './entities/in-app-notification.entity';
 import { NotificationFrequencyControl } from './entities/notification-frequency-control.entity';
+import { GuardsModule } from 'src/guards/guards.module';
 
 @Module({
   imports: [
+    GuardsModule,
     TypeOrmModule.forFeature([
       NotificationConfig,
       NotificationRecord,
