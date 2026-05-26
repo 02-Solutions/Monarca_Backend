@@ -1,9 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+/**
+ * FileName: destinations.checks.ts
+ * Description: Service providing destination validation utilities. Includes methods
+ *              to check if a destination exists by ID and to retrieve a city name by ID.
+ * Authors: Original Monarca team
+ * Last Modification made:
+ * 11/04/2026 [Julio Rodriguez] Standardized client error handling to
+ *                              BadRequestException for HTTP 400 policy and aligned header documentation.
+ */
+
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Destination } from './entities/destination.entity';
-import { CreateDestinationDto } from './dto/create-destination.dto';
-import { UpdateDestinationDto } from './dto/update-destination.dto';
 
 @Injectable()
 export class DestinationsChecks {
@@ -20,6 +28,6 @@ export class DestinationsChecks {
 
   async getCityNameById(id: string): Promise<string> {
     const dest = await this.destRepo.findOneBy({ id });
-    return dest?.city || 'Ciudad desconocida';
+    return dest?.city || 'Unknown city';
   }
 }

@@ -1,3 +1,15 @@
+/**
+ * FileName: travel-agencies.controller.ts
+ * Description: Controller for travel agency endpoints. Handles CRUD operations:
+ *              create (POST /travel-agencies), findAll (GET /travel-agencies),
+ *              findOne (GET /travel-agencies/:id), update (PATCH /travel-agencies/:id)
+ *              and remove (DELETE /travel-agencies/:id).
+ * Authors: Original Monarca team
+ * Last Modification made:
+ * 11/04/2026 [Julio Rodriguez] Standardized explicit HTTP success code for
+ *                              POST endpoint and aligned header format.
+ */
+
 import {
   Controller,
   Get,
@@ -6,6 +18,7 @@ import {
   Patch,
   Param,
   Delete,
+  HttpCode,
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { TravelAgenciesService } from './travel-agencies.service';
@@ -19,6 +32,7 @@ export class TravelAgenciesController {
   constructor(private readonly travelAgenciesService: TravelAgenciesService) {}
 
   @Post()
+  @HttpCode(200)
   create(@Body() createTravelAgencyDto: CreateTravelAgencyDto) {
     return this.travelAgenciesService.create(createTravelAgencyDto);
   }
